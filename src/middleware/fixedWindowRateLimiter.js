@@ -1,5 +1,5 @@
 const redis = require("../config/redisClient");
-
+const { sendRateLimitError } = require("../utils/errorResponse");
 const MAX_REQUESTS = 5;
 const WINDOW_SIZE = 60;
 
@@ -29,10 +29,10 @@ async function fixedWindowRateLimiter(req, res, next) {
 
         if (count > MAX_REQUESTS) {
             console.log(" Rate Limit Exceeded");
-            return res.status(429).json({
-                success: false,
-                message: "Too many requests. Please try again later."
-            });
+            return sendRateLimitError(res, {
+  message: "Too many requests",
+  retryAfter: retryAfterSeconds
+});
         }
         console.log(" Request Allowed");
 

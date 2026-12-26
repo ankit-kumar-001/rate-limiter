@@ -1,5 +1,5 @@
 const redis = require("../config/redisClient");
-
+const { sendRateLimitError } = require("../utils/errorResponse");
 const { randomUUID } = require("crypto");
 const WINDOW_SIZE = 60 * 1000;
 const MAX_REQUESTS = 5;
@@ -36,10 +36,10 @@ async function slidingWindowRateLimiter(req, res, next) {
         if (count >= MAX_REQUESTS) {
             console.log(" Request Rejected (429)");
             console.log("==============================");
-            return res.status(429).json({
-                success: false,
-                message: "Too many requests. Please try again later."
-            });
+            return sendRateLimitError(res, {
+  message: "Too many requests",
+  retryAfter: retryAfterSeconds
+});
         }
 
         const member = randomUUID();
