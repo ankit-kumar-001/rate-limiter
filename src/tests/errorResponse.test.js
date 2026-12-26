@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const {
   createErrorResponse,
   sendRateLimitError,
-} = require("../src/utils/errorResponse");
+} = require("../utils/errorResponse");
 
 test("Returns default error response", () => {
   const result = createErrorResponse();

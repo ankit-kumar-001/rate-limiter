@@ -183,9 +183,33 @@ RateShield/
 
 ``` bash
 git clone https://github.com/rahul0049/rate-limiter.git
-cd RateShield
+cd rate-limiter
 npm install
 ```
+
+### Configuration
+
+Run from the repository root. To override defaults, copy `.env.example` to
+`.env` and edit the copy. Existing shell variables take precedence. Keep
+`.env` private. All settings are optional for local development.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| PORT | 3000 | HTTP port |
+| REDIS_HOST | 127.0.0.1 | Redis host |
+| REDIS_PORT | 6379 | Redis port |
+| MAX_REQUESTS | 5 | Naive, fixed and sliding window request cap |
+| WINDOW_SECONDS | 60 | Fixed and sliding window length in seconds |
+| BUCKET_CAPACITY | 5 | Maximum tokens in the active token bucket |
+| REFILL_RATE | 1 | Tokens added per refill |
+| REFILL_INTERVAL_MS | 12000 | Milliseconds between refills |
+
+Numeric settings must be positive safe integers. Ports must be at most
+65535 and WINDOW_SECONDS at most 2147483647. Blank settings stop startup.
+For example, PORT=70000 fails before Redis or HTTP initialization.
+Run `npm test` with Node.js 18+ to check validation and middleware behavior.
+The naive counter never expires, so it returns a null retryAfter and omits
+the Retry-After header.
 
 Start Redis:
 

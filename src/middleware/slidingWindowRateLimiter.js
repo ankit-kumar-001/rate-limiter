@@ -1,8 +1,8 @@
+const { MAX_REQUESTS, WINDOW_SECONDS } = require("../config/env");
+const WINDOW_SIZE = WINDOW_SECONDS * 1000;
 const redis = require("../config/redisClient");
 const { sendRateLimitError } = require("../utils/errorResponse");
 const { randomUUID } = require("crypto");
-const WINDOW_SIZE = 60 * 1000;
-const MAX_REQUESTS = 5;
 
 async function slidingWindowRateLimiter(req, res, next) {
 
@@ -24,7 +24,7 @@ async function slidingWindowRateLimiter(req, res, next) {
         const removed = await redis.zremrangebyscore(
             key,
             0,
-            `(${windowStart}`
+            windowStart
         );
 
         console.log(`Expired timestamps removed: ${removed}`);
@@ -36,10 +36,11 @@ async function slidingWindowRateLimiter(req, res, next) {
         if (count >= MAX_REQUESTS) {
             console.log(" Request Rejected (429)");
             console.log("==============================");
+            const oldest = await redis.zrange(key, 0, 0, "WITHSCORES");
             return sendRateLimitError(res, {
-  message: "Too many requests",
-  retryAfter: retryAfterSeconds
-});
+                message: "Too many requests",
+                retryAfter: Math.max(1, Math.ceil((Number(oldest[1]) + WINDOW_SIZE - currentTime) / 1000))
+            });
         }
 
         const member = randomUUID();
@@ -51,7 +52,7 @@ async function slidingWindowRateLimiter(req, res, next) {
         console.log(`Stored Timestamp           : ${currentTime}`);
         console.log(`Requests After Insert      : ${newCount}`);
 
-        await redis.expire(key, 60);
+        await redis.expire(key, WINDOW_SECONDS);
 
         const ttl = await redis.ttl(key);
 

@@ -11,7 +11,7 @@ function createErrorResponse(options = {}) {
         ? message.trim()
         : DEFAULT_MESSAGE,
     retryAfter:
-      Number.isFinite(retryAfter) && retryAfter >= 0
+      retryAfter === null ? null : Number.isFinite(retryAfter) && retryAfter >= 0
         ? Math.ceil(retryAfter)
         : 60,
   };
@@ -20,7 +20,10 @@ function createErrorResponse(options = {}) {
 function sendRateLimitError(res, options = {}) {
   const response = createErrorResponse(options);
 
-  res.setHeader("Retry-After", String(response.retryAfter));
+  // The naive counter has no reset timer.
+  if (response.retryAfter !== null) {
+    res.setHeader("Retry-After", String(response.retryAfter));
+  }
 
   return res.status(429).json(response);
 }
