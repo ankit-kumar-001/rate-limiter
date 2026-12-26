@@ -1,8 +1,6 @@
+const { BUCKET_CAPACITY, REFILL_RATE, REFILL_INTERVAL_MS: REFILL_INTERVAL } = require("../config/env");
 const redis = require("../config/redisClient");
 const { sendRateLimitError } = require("../utils/errorResponse");
-const BUCKET_CAPACITY = 5;
-const REFILL_RATE = 1;
-const REFILL_INTERVAL = 12 * 1000;
 
 async function tokenBucketRateLimiter(req, res, next) {
     try {
@@ -53,9 +51,9 @@ async function tokenBucketRateLimiter(req, res, next) {
             console.log("Rate Limit Exceeded");
 
             return sendRateLimitError(res, {
-  message: "Too many requests",
-  retryAfter: retryAfterSeconds
-});
+                message: "Too many requests",
+                retryAfter: Math.ceil((REFILL_INTERVAL - elapsedTime % REFILL_INTERVAL) / 1000)
+            });
         }
 
         tokens--;

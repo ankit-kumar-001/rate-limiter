@@ -1,6 +1,6 @@
+const { MAX_REQUESTS: LIMIT } = require("../config/env");
 const requestCounts = {};
 const { sendRateLimitError } = require("../utils/errorResponse");
-const LIMIT = 5;
 
 function naiveRateLimiter(req, res, next) {
     const ip = req.ip;
@@ -15,9 +15,9 @@ function naiveRateLimiter(req, res, next) {
 
     if (requestCounts[ip] > LIMIT) {
         return sendRateLimitError(res, {
-  message: "Too many requests",
-  retryAfter: retryAfterSeconds
-});
+            message: "Too many requests",
+            retryAfter: null
+        });
     }
 
     next();
