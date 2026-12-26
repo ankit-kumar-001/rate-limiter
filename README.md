@@ -321,6 +321,27 @@ security), depending on the application's requirements.
 
 ------------------------------------------------------------------------
 
+
+## Customizable Rate Limit Error Responses
+
+RateShield supports customizable error responses
+when a request exceeds the configured rate limit.
+
+### Example Response
+
+```json
+{
+  "success": false,
+  "statusCode": 429,
+  "message": "Too many requests",
+  "retryAfter": 60
+}
+```
+
+The Retry-After header indicates how many seconds
+the client should wait before retrying.
+
+
 ## Author
 
 **Rahul**
