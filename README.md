@@ -328,3 +328,8 @@ security), depending on the application's requirements.
 GitHub: https://github.com/rahul0049
 
 Repository: https://github.com/rahul0049/rate-limiter
+
+## License
+
+This project is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
